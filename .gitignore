@@ -1,0 +1,12 @@
+# 复现训练时产生的本地数据，不纳入版本控制
+training/data/
+data/images/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 注意：model/、assets/img/samples/、docs/screenshots/ 都是交付物，必须提交，不要忽略

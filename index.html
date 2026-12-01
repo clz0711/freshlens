@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="鲜度眼 FreshLens：基于轻量卷积神经网络的果蔬新鲜度智能分级系统，纯浏览器端推理，可部署于 GitHub Pages。">
+<title>鲜度眼 FreshLens | AI + 食品 · 果蔬新鲜度智能分级</title>
+<link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+
+<!-- ===================== 顶部导航 ===================== -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#home">
+      <span class="brand-mark">◈</span>
+      <span class="brand-name">鲜度眼 <small>FreshLens</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#home" class="nav-link active">项目概览</a>
+      <a href="#demo" class="nav-link">在线体验</a>
+      <a href="#arch" class="nav-link">方案与架构</a>
+      <a href="#results" class="nav-link">实验结果</a>
+      <a href="#process" class="nav-link">制作全过程</a>
+      <a href="#about" class="nav-link">关于与声明</a>
+    </nav>
+    <a class="gh-btn" href="https://github.com/" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+    <button class="nav-toggle" id="navToggle" aria-label="展开导航">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== 1. 项目概览 ===================== -->
+<section id="home" class="page active">
+  <div class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <span class="eyebrow">《人工智能基础与应用》课程大作业 · AI + 食品</span>
+        <h1>让 AI 替你看一眼，<br><em>这果蔬还新不新鲜</em></h1>
+        <p class="hero-desc">
+          鲜度眼 FreshLens 是一个<strong>完全运行在浏览器里</strong>的果蔬新鲜度智能分级系统。
+          上传一张照片，无需联网、无需服务器，模型在本地完成推理，
+          给出「新鲜 / 腐坏」判定、置信度、可解释的腐败特征，以及针对性的保鲜建议。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#demo">立即体验 →</a>
+          <a class="btn btn-ghost" href="#arch">查看技术方案</a>
+        </div>
+        <p class="hero-note">纯前端 · 离线可用 · 模型权重随页面一同部署 · 不上传任何照片</p>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card">
+          <div class="hero-card-head"><span class="dot"></span> 实时推理演示</div>
+          <div class="hero-scan">
+            <div class="hero-fruit">
+              <svg viewBox="0 0 64 64" width="104" height="104" aria-hidden="true">
+                <path d="M32 19c-4.2-6-11-7.2-15.2-3.2-5.2 5-4.2 16.4 1 25.4 3 5.2 7 8.4 10.2 8.4 2 0 3-1 4-1s2 1 4 1c3.2 0 7.2-3.2 10.2-8.4 5.2-9 6.2-20.4 1-25.4C43 11.8 36.2 13 32 19z" fill="#c9463c"/>
+                <path d="M32 19c0-5.2 2-9.2 6-11.2" stroke="#6b4a2f" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                <path d="M38.4 9.4c4-2.2 8.2-1.2 9.2 1-2 3-6.2 4-9.2 3z" fill="#3f8f57"/>
+                <ellipse cx="23" cy="31" rx="3.4" ry="5.6" fill="#ffffff" opacity=".26" transform="rotate(-22 23 31)"/>
+              </svg>
+            </div>
+            <div class="scan-line"></div>
+          </div>
+          <div class="hero-verdict">
+            <div class="verdict-label">判定结果</div>
+            <div class="verdict-value">新鲜 <span>fresh</span></div>
+            <div class="conf-track"><i style="width:94%"></i></div>
+            <div class="conf-text">置信度 94.2% · 推理耗时 38 ms</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- KPI 由 metrics.json 填充 -->
+    <div class="kpi-row" id="kpiRow">
+      <div class="kpi"><span class="kpi-num" data-kpi="cnn_acc">--</span><span class="kpi-unit">%</span><div class="kpi-label">测试集准确率</div></div>
+      <div class="kpi"><span class="kpi-num" data-kpi="cnn_size">--</span><span class="kpi-unit">KB</span><div class="kpi-label">CNN 模型体积</div></div>
+      <div class="kpi"><span class="kpi-num" data-kpi="n_params">--</span><span class="kpi-unit">个</span><div class="kpi-label">模型参数量</div></div>
+      <div class="kpi"><span class="kpi-num" data-kpi="n_train">--</span><span class="kpi-unit">张</span><div class="kpi-label">训练图像</div></div>
+    </div>
+
+    <div class="section-head">
+      <span class="sec-no">01 / 选题与需求分析</span>
+      <h2>为什么做这件事</h2>
+      <p>从食品专业的真实问题出发，而不是从模型出发。</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card problem-card">
+        <div class="card-icon">◎</div>
+        <h3>问题：判断靠经验，损耗看不见</h3>
+        <p>果蔬采后腐败伴随叶绿素降解、酶促褐变、霉斑生长与失水皱缩。家庭、社区团购和小生鲜门店主要靠肉眼与手感判断，
+          标准不一致、难以记录，误判直接带来食用风险或不必要的丢弃。我国果蔬采后损耗率显著高于发达国家水平。</p>
+      </div>
+      <div class="card problem-card">
+        <div class="card-icon">◉</div>
+        <h3>目标用户与场景</h3>
+        <p><strong>主要用户：</strong>普通消费者、生鲜小店店员、食堂验收人员。<br>
+          <strong>使用场景：</strong>买回家后检查、收货验收、冰箱里翻出 forgotten 的果蔬时快速判断。<br>
+          <strong>传播场景：</strong>课程作业展示页、GitHub Pages 公开链接，手机浏览器打开即用。</p>
+      </div>
+      <div class="card problem-card">
+        <div class="card-icon">✦</div>
+        <h3>作品价值</h3>
+        <p>把「计算机视觉 + 食品品质评价」做成<strong>零门槛、零成本、零隐私风险</strong>的网页工具：
+          照片不上传服务器，模型在浏览器本地推理；同时用可解释的腐败特征把黑箱判断变成能讲清楚的依据，
+          这也是本项目区别于通用图像分类 demo 的地方。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>选题原因：</strong>课程鼓励「AI + X」交叉。选择果蔬新鲜度分级，是因为它同时具备
+      ①公开可用的标注数据；②能用准确率、混淆矩阵做可量化的结果分析；③有明确的食品科学机理支撑特征设计；
+      ④可以完全静态部署，满足作业要求的 GitHub Pages 可访问链接。
+    </div>
+
+    <div class="section-head">
+      <span class="sec-no">需求 → 功能映射</span>
+      <h2>需求清单</h2>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>编号</th><th>需求</th><th>实现方式</th><th>验收标准</th></tr></thead>
+      <tbody>
+        <tr><td>R1</td><td>拍照或上传图片即可判定</td><td>File API + Canvas 预处理，浏览器端推理</td><td>全流程无网络请求、无刷新</td></tr>
+        <tr><td>R2</td><td>给出可信度而非只给结论</td><td>Softmax 置信度 + 领域特征可视化</td><td>输出概率条与 5 项腐败特征</td></tr>
+        <tr><td>R3</td><td>结果对食品专业有意义</td><td>按水果种类给出保鲜/处置建议</td><td>建议与判定结果联动</td></tr>
+        <tr><td>R4</td><td>模型选择要有依据</td><td>CNN 与 Lite 双模型同页对比</td><td>展示精度/体积/时延实测数据</td></tr>
+        <tr><td>R5</td><td>结果分析可复核</td><td>混淆矩阵、退化曲线、消融实验页面</td><td>所有数字来自 metrics.json</td></tr>
+        <tr><td>R6</td><td>可公开访问</td><td>纯静态站点 + GitHub Pages</td><td>无构建、无后端、无 API Key</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== 2. 在线体验 ===================== -->
+<section id="demo" class="page">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-no">02 / 核心功能</span>
+      <h2>在线体验</h2>
+      <p>选择一张图片，模型在你的浏览器本地完成推理。照片不会离开设备。</p>
+    </div>
+
+    <div class="demo-grid">
+      <div class="demo-left">
+        <div class="card drop-card">
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-icon">⬆</div>
+            <p><strong>点击选择</strong> 或把图片拖到这里</p>
+            <p class="hint">支持 JPG / PNG / WebP；也可点击下方示例图</p>
+            <input type="file" id="fileInput" accept="image/*" hidden>
+          </div>
+          <div class="demo-controls">
+            <label class="field">
+              <span>推理模型</span>
+              <select id="modelSelect">
+                <option value="cnn">FreshLens-CNN（默认，轻量卷积网络）</option>
+                <option value="lite">FreshLens-Lite（可解释领域特征对照）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>水果种类（用于生成保鲜建议）</span>
+              <select id="fruitSelect"></select>
+            </label>
+          </div>
+          <div class="sample-head">内置示例图 <small>来自测试集真实图片</small></div>
+          <div class="sample-grid" id="sampleGrid"></div>
+        </div>
+      </div>
+
+      <div class="demo-right">
+        <div class="card result-card">
+          <div class="result-head"><span class="dot"></span> 推理结果 <span class="badge" id="engineBadge">等待输入</span></div>
+          <div class="result-body" id="resultBody">
+            <div class="empty-state">
+              <div class="empty-icon">◈</div>
+              <p>还没有图片</p>
+              <p class="hint">选择一张果蔬照片开始，或点击左侧示例图</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout soft">
+      <strong>小提示：</strong>本模型训练数据为实验室条件下拍摄的 8 种果蔬图像。
+      真实手机照片若光照、背景、构图差异较大，置信度可能下降——这正是
+      <a href="#results">「真实场景鲁棒性」实验</a>要讨论的问题。建议拍摄时让果实尽量占满画面、光线均匀。
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. 方案与架构 ===================== -->
+<section id="arch" class="page">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-no">03 / 策划与架构设计</span>
+      <h2>技术方案与系统架构</h2>
+      <p>从「必须能部署到 GitHub Pages」这一硬约束反推出来的设计。</p>
+    </div>
+
+    <div class="callout warn">
+      <strong>关键约束：</strong>GitHub Pages 只托管静态文件，没有后端、没有密钥、不能运行 Python。
+      因此本项目放弃常见的「前端 + Flask 推理服务」方案，改为<strong>训练与推理解耦</strong>：
+      Python 离线训练 → 权重导出为 JSON → JavaScript 在浏览器内实现完整前向推理。
+      好处是零依赖、离线可用、照片不出设备；代价是模型必须足够小，这直接决定了下面的模型选择。
+    </div>
+
+    <h3 class="sub-head">整体架构（四层）</h3>
+    <div class="arch-flow">
+      <div class="arch-layer">
+        <div class="arch-tag">① 数据层 · 离线</div>
+        <div class="arch-boxes">
+          <div class="arch-box"><b>公开数据集</b><span>AgML fresh/rotten<br>8 种果蔬 × 2 类</span></div>
+          <div class="arch-box"><b>分层抽样与预处理</b><span>中心裁切 → 128×128<br>train/val/test 70/10/20</span></div>
+          <div class="arch-box"><b>在线数据增强</b><span>翻转 / 旋转 / 裁切<br>亮度 / 对比度扰动</span></div>
+        </div>
+      </div>
+      <div class="arch-arrow">↓ 导出 JSON 权重</div>
+      <div class="arch-layer">
+        <div class="arch-tag">② 模型层 · 离线训练 + 在线推理</div>
+        <div class="arch-boxes">
+          <div class="arch-box accent"><b>FreshLens-CNN</b><span>3×Conv + GAP + FC<br>23,714 参数 / 96×96 输入</span></div>
+          <div class="arch-box"><b>FreshLens-Lite</b><span>32 维可解释特征<br>标准化 + 逻辑回归</span></div>
+          <div class="arch-box"><b>evaluate.py 指标</b><span>混淆矩阵 / F1 / AUC<br>退化与消融实验</span></div>
+        </div>
+      </div>
+      <div class="arch-arrow">↓ cnn_weights.json / lite_weights.json / metrics.json</div>
+      <div class="arch-layer">
+        <div class="arch-tag">③ 推理层 · 浏览器内（纯 JavaScript，无第三方库）</div>
+        <div class="arch-boxes">
+          <div class="arch-box"><b>Canvas 预处理</b><span>中心裁切 + 双线性缩放<br>ImageData → RGB 张量</span></div>
+          <div class="arch-box"><b>手写前向算子</b><span>conv2d / ReLU / maxpool<br>GAP / FC / Softmax</span></div>
+          <div class="arch-box"><b>特征提取</b><span>HSV 直方图 / 褐变比例<br>霉斑 / 边缘密度</span></div>
+        </div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-layer">
+        <div class="arch-tag">④ 交互层 · 静态页面</div>
+        <div class="arch-boxes">
+          <div class="arch-box"><b>在线体验</b><span>上传 / 示例 / 双模型切换</span></div>
+          <div class="arch-box"><b>结果解释</b><span>置信度 + 腐败特征 + 保鲜建议</span></div>
+          <div class="arch-box"><b>实验看板</b><span>混淆矩阵 / 退化曲线 / 消融</span></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub-head">算法 / 模型选择：为什么是两个模型</h3>
+    <p>只训一个模型无法回答「为什么选它」。本项目刻意训练两个模型做对照：</p>
+    <table class="tbl">
+      <thead><tr><th>对比维度</th><th>FreshLens-CNN（主模型）</th><th>FreshLens-Lite（对照模型）</th></tr></thead>
+      <tbody>
+        <tr><td>技术路线</td><td>端到端轻量卷积神经网络</td><td>人工设计领域特征 + 逻辑回归</td></tr>
+        <tr><td>网络结构</td><td>Conv(3→8)-Pool-Conv(8→16)-Pool-Conv(16→32)-GAP-FC(32→2)</td><td>32 维特征 → StandardScaler → LogisticRegression</td></tr>
+        <tr><td>输入尺寸</td><td>96×96×3</td><td>128×128×3（提特征）</td></tr>
+        <tr><td>参数量</td><td id="archParamsCnn">见实验结果</td><td>33 个（32 系数 + 截距）</td></tr>
+        <tr><td>可解释性</td><td>较弱（黑箱）</td><td>强（每项特征有食品科学含义）</td></tr>
+        <tr><td>选型理由</td><td>自动学习腐败的纹理与空间模式，精度上限更高</td><td>检验「褐变/霉斑」等领域先验是否真的有效；也是低算力降级方案</td></tr>
+        <tr><td>为什么不用 MobileNet / ResNet</td><td colspan="2">预训练大模型精度更高，但权重动辄十几 MB，浏览器首次加载慢、移动端发热，且 GitHub Pages 静态托管下无法做模型分片与缓存；本项目以「可离线、秒开、可解释」为优先目标，故采用两万余参数的自设计小网络。</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub-head">数据收集与处理</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>数据来源与抽样</h4>
+        <p>采用 Hugging Face 公开数据集 <code>Project-AgML/fresh_rotten_fruit_classification</code>（raw 配置），
+          共 3200 张：8 种果蔬（苹果、香蕉、葡萄、番石榴、冬枣、橙、石榴、草莓）× 新鲜/腐坏 × 200 张，类别完全均衡。</p>
+        <p>考虑课程项目算力与浏览器端模型体积，按 <code>(标签, 水果种类)</code> <strong>分层抽样</strong>每组取 100 张，共 1600 张；
+          再按同样分层方式划分 train / val / test = 70% / 10% / 20%，避免某一水果在测试集中缺失。</p>
+      </div>
+      <div class="card">
+        <h4>预处理与增强</h4>
+        <p><strong>统一预处理：</strong>中心裁切为正方形（避免长宽比失真）→ 双线性缩放 → JPEG 保存；
+          训练时再缩放到模型输入尺寸，像素值除以 255 归一化。</p>
+        <p><strong>在线增强：</strong>随机水平翻转、±10° 旋转、0.85–1.0 随机裁切缩放、亮度 0.78–1.22、对比度 0.82–1.18。
+          增强只在训练阶段进行，验证/测试集保持原样，保证评估可比。</p>
+        <p><strong>标签说明：</strong>沿用数据集原始标注，本项目未重新标注，也未做任何人工筛选。</p>
+      </div>
+    </div>
+
+    <h3 class="sub-head">界面风格与主要操作流程</h3>
+    <div class="flow-steps">
+      <div class="flow-step"><b>1</b><span>打开网页</span><small>无需安装 / 注册</small></div>
+      <div class="flow-step"><b>2</b><span>选图或拍照</span><small>上传 / 拖放 / 示例图</small></div>
+      <div class="flow-step"><b>3</b><span>选模型与水果</span><small>可随时切换对比</small></div>
+      <div class="flow-step"><b>4</b><span>本地推理</span><small>Canvas → 张量 → 前向</small></div>
+      <div class="flow-step"><b>5</b><span>读取结果</span><small>判定 + 置信度 + 特征 + 建议</small></div>
+    </div>
+    <p class="note">界面采用「新鲜绿 / 腐坏赭」双色语义：绿色代表可食用，赭色代表建议丢弃，
+      让判定结果不用读文字也能被感知；所有结果区均可截图，便于实验报告第四章使用。</p>
+  </div>
+</section>
+
+<!-- ===================== 4. 实验结果 ===================== -->
+<section id="results" class="page">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-no">04 / 结果分析</span>
+      <h2>实验结果</h2>
+      <p>本节所有数字均由 <code>training/train.py</code> 实测生成，写入 <code>model/metrics.json</code> 后由页面读取，可复核、可复现。</p>
+    </div>
+
+    <div class="loading-box" id="metricsLoading">正在读取 model/metrics.json …</div>
+    <div id="metricsContent" hidden>
+
+      <h3 class="sub-head">4.1 测试集总体表现</h3>
+      <div class="tbl-scroll">
+        <table class="tbl" id="metricTable">
+          <thead><tr><th>模型</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>AUC</th><th>模型体积</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" id="metricNote"></p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>混淆矩阵 · FreshLens-CNN</h4>
+          <div id="cmCnn" class="cm"></div>
+          <p class="note" id="cmNote"></p>
+        </div>
+        <div class="card">
+          <h4>混淆矩阵 · FreshLens-Lite</h4>
+          <div id="cmLite" class="cm"></div>
+          <p class="note">对照模型的误判分布可用于判断：纯手工特征丢掉了哪些空间信息。</p>
+        </div>
+      </div>
+
+      <h3 class="sub-head">4.2 真实场景鲁棒性：受控图像退化</h3>
+      <p>课程项目常见的质疑是「实验室数据上分高，真实场景不行」。由于我无法在报告中声称使用了自拍照片作为测试集，
+        这里改用<strong>可复现的受控退化</strong>：对同一批测试图施加 7 种模拟手机拍摄条件的扰动（暗光、过曝、失焦、
+        传感器噪声、JPEG 压缩、构图变化、对比度下降），观察准确率衰减。这比拍几张自己的照片更可复核。</p>
+      <div class="card">
+        <div id="robChart" class="chart"></div>
+        <div class="legend"><span class="lg cnn"></span> FreshLens-CNN <span class="lg lite"></span> FreshLens-Lite</div>
+        <div id="robTable"></div>
+      </div>
+      <div class="callout" id="robConclusion"></div>
+
+      <h3 class="sub-head">4.3 消融实验</h3>
+      <p>验证「数据增强」和「腐败领域特征」各自贡献了多少，而不是把精度笼统归功于深度学习。</p>
+      <div class="tbl-scroll"><table class="tbl" id="ablationTable">
+        <thead><tr><th>实验配置</th><th>Accuracy</th><th>F1</th><th>相对完整模型</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>4.4 按水果种类的准确率（CNN）</h4>
+          <div id="fruitChart" class="bars"></div>
+          <p class="note">不同果蔬腐败的外观表现差异很大：表皮颜色深、纹理复杂的种类通常更难判定。</p>
+        </div>
+        <div class="card">
+          <h4>4.5 训练曲线</h4>
+          <div id="trainChart" class="chart"></div>
+          <div class="legend"><span class="lg cnn"></span> 训练准确率 <span class="lg lite"></span> 验证准确率</div>
+          <p class="note" id="epochNote"></p>
+        </div>
+      </div>
+
+      <h3 class="sub-head">4.6 错误案例与讨论</h3>
+      <div class="grid-3">
+        <div class="card mini"><h4>假阴性（腐坏判新鲜）</h4><p>早期腐败只发生在局部小区域，整图统计特征被大量健康表皮稀释；这是二分类整图模型的固有局限，比假阳性更值得警惕，因为它关联食用风险。</p></div>
+        <div class="card mini"><h4>假阳性（新鲜判腐坏）</h4><p>部分品种本身表皮偏褐（如冬枣、成熟香蕉），以及阴影、背景中的深色物体会被误当作暗斑或褐变区域。</p></div>
+        <div class="card mini"><h4>域偏移</h4><p>训练图为受控拍摄，真实手机照片存在背景杂乱、白平衡偏移、果实占比小等差异。退化实验量化了这一落差，也解释了为什么网页要提示「让果实占满画面」。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. 制作全过程 ===================== -->
+<section id="process" class="page">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-no">05 / 制作工具与实施过程 · AI 协作与迭代改进</span>
+      <h2>这个东西是怎么用 AI 一步步做出来的</h2>
+      <p>按课程「补充材料」要求，逐轮记录：发现的问题 → 向 AI 提出的要求 / 提示词 → AI 的输出 → 本人判断与取舍 → 修改后的效果。</p>
+    </div>
+
+    <div class="callout soft">
+      <strong>本人承担：</strong>选题与需求界定、数据方案与分层设计、特征工程（腐败机理 → 可解释特征）、
+      模型结构与超参数决策、实验设计（退化与消融）、结果判读、报告撰写。<br>
+      <strong>AI 辅助：</strong>候选选题生成、方案对比梳理、代码骨架与前端页面编写、文档结构化润色、错误排查。
+      所有 AI 输出均经本人核对后采用，关键取舍在下方逐轮说明。
+    </div>
+
+    <h3 class="sub-head">使用的工具</h3>
+    <table class="tbl">
+      <thead><tr><th>类别</th><th>工具 / 模型 / 平台</th><th>具体用途</th></tr></thead>
+      <tbody>
+        <tr><td>AI 协作</td><td>大语言模型（对话式 AI 助手）</td><td>选题发散、方案对比、代码生成、报告大纲对齐、迭代复盘</td></tr>
+        <tr><td>机器学习</td><td>PyTorch 2.x（CPU）、scikit-learn</td><td>轻量 CNN 训练；领域特征 + 逻辑回归对照模型</td></tr>
+        <tr><td>数据处理</td><td>NumPy、Pillow、OpenCV 生态</td><td>图像裁切缩放、HSV 特征、受控退化、数据增强</td></tr>
+        <tr><td>数据平台</td><td>Hugging Face Datasets / datasets-server</td><td>获取公开果蔬新鲜度数据集与按页抽样</td></tr>
+        <tr><td>前端</td><td>原生 HTML / CSS / JavaScript（无框架、无第三方库）</td><td>Canvas 预处理、手写 CNN 前向算子、图表与交互</td></tr>
+        <tr><td>部署</td><td>Git、GitHub Pages、GitHub Actions</td><td>纯静态托管与自动部署，产出可公开访问链接</td></tr>
+        <tr><td>文档</td><td>Markdown / Word</td><td>实验报告、README、运行说明、AI 交互记录</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub-head">多轮 AI 协作迭代记录</h3>
+    <div class="timeline" id="timeline">
+      <!-- 由 app.js 渲染，数据与 docs/AI协作与迭代记录.md 保持一致 -->
+    </div>
+
+    <h3 class="sub-head">从需求到成品的实施步骤</h3>
+    <div class="flow-steps vertical">
+      <div class="flow-step"><b>①</b><span>解读作业大纲</span><small>提取五章要求、GitHub Pages 部署、AI 交互记录三项硬约束</small></div>
+      <div class="flow-step"><b>②</b><span>选题与需求分析</span><small>生成 5 个候选，按可部署性/可量化性/专业度筛选</small></div>
+      <div class="flow-step"><b>③</b><span>方案与架构设计</span><small>确定「离线训练 + 浏览器推理」四层架构与双模型对照</small></div>
+      <div class="flow-step"><b>④</b><span>数据收集与处理</span><small>分层抽样 1600 张、统一预处理、在线增强、划分数据集</small></div>
+      <div class="flow-step"><b>⑤</b><span>模型训练与导出</span><small>CNN + Lite 训练，权重序列化为 JSON</small></div>
+      <div class="flow-step"><b>⑥</b><span>结果分析</span><small>混淆矩阵、退化测试、消融实验、按水果分组统计</small></div>
+      <div class="flow-step"><b>⑦</b><span>网页实现</span><small>Canvas 预处理 + 手写前向算子 + 交互与图表</small></div>
+      <div class="flow-step"><b>⑧</b><span>部署与报告</span><small>推送仓库、开启 Pages、按大纲撰写报告与展示材料</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. 关于与声明 ===================== -->
+<section id="about" class="page">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="sec-no">06 / 总结、局限与声明</span>
+      <h2>关于本项目</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h4>目标完成情况</h4>
+        <ul class="checklist">
+          <li><b class="mk ok">✓</b> 需求 R1–R6 全部实现，纯静态、可离线推理</li>
+          <li><b class="mk ok">✓</b> 双模型对照，模型选择有量化依据</li>
+          <li><b class="mk ok">✓</b> 结果分析含混淆矩阵、退化测试、消融实验</li>
+          <li><b class="mk ok">✓</b> 制作全过程与 AI 协作迭代可追溯</li>
+          <li><b class="mk ok">✓</b> 源码、训练脚本、运行说明、报告齐备</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>主要不足与后续改进</h4>
+        <ul class="checklist">
+          <li><b class="mk no">!</b> 二分类整图模型无法定位腐败区域 → 后续可改为分割或目标检测</li>
+          <li><b class="mk no">!</b> 训练集为受控拍摄，真实手机照片存在域偏移 → 后续补充真实场景数据做微调</li>
+          <li><b class="mk no">!</b> 仅 8 种果蔬、不含叶菜与切分果肉 → 后续扩充类别</li>
+          <li><b class="mk no">!</b> 未预测剩余货架期 → 可结合时间序列与贮藏温度建模</li>
+          <li><b class="mk no">!</b> 小模型容量有限 → 可尝试知识蒸馏或 INT8 量化的 MobileNet</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub-head">对 AI 能力与局限的认识</h3>
+    <div class="callout">
+      AI 在本项目中把「从零写一个可运行系统」的时间压缩到了很短：数据脚本、网络结构、前端算子、图表和报告骨架都能快速生成。
+      但几处关键判断不能交给 AI：① AI 最初建议用 ImageNet 预训练大模型，我根据 GitHub Pages 静态托管与移动端加载的约束否决了；
+      ② AI 习惯于报告一个「准确率」就结束，我要求补充受控退化与消融实验，才让结果分析有了可讨论的深度；
+      ③ AI 建议的「自拍照片测试集」无法在课程报告中作为可复核证据，我改为可复现的图像退化协议。
+      <strong>结论：AI 擅长扩大方案空间与加速实现，但约束条件、实验设计与证据可信度仍必须由人把关。</strong>
+    </div>
+
+    <h3 class="sub-head">数据来源、复现与免责声明</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>数据与许可</h4>
+        <p>图像数据来自 Hugging Face 公开数据集
+          <code>Project-AgML/fresh_rotten_fruit_classification</code>（raw 配置），仅用于本课程教学与非商业演示。
+          标签沿用原数据集标注。完整获取与抽样流程见 <code>training/download_data.py</code>。</p>
+        <p>模型权重、评估指标、示例图均由本仓库 <code>training/train.py</code> 生成，不含任何第三方预训练权重。</p>
+      </div>
+      <div class="card">
+        <h4>免责声明</h4>
+        <p>本作品是<strong>课程作业演示原型</strong>，不是食品安全检测设备，判定结果<strong>不构成食用建议</strong>。
+          果蔬是否可食用请结合气味、质地、保质期与正规检测综合判断；对变质、发霉、有异味的产品请直接丢弃。</p>
+        <p>所有推理在浏览器本地完成，网站不收集、不上传、不存储用户图片。</p>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <p>《人工智能基础与应用》课程大作业 · AI + 食品 · 鲜度眼 FreshLens</p>
+      <p>纯静态站点 · 无后端 · 无第三方 JS 依赖 · 适配 GitHub Pages</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>鲜度眼 FreshLens</span>
+    <span class="sep">·</span>
+    <span>AI + 食品交叉实践</span>
+    <span class="right"><a href="#home">回到顶部 ↑</a></span>
+  </div>
+</footer>
+
+<script src="./assets/js/model.js"></script>
+<script src="./assets/js/app.js"></script>
+</body>
+</html>
